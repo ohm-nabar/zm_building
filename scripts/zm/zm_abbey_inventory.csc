@@ -17,6 +17,7 @@ function __init__()
 	level clientfield::register( "clientuimodel", "inventoryVisible", VERSION_SHIP, 1, "int", undefined, !CF_HOST_ONLY, CF_CALLBACK_ZERO_ON_NEW_ENT );
 	level clientfield::register( "clientuimodel", "abbeyDpadAvailable", VERSION_SHIP, 1, "int", undefined, !CF_HOST_ONLY, CF_CALLBACK_ZERO_ON_NEW_ENT );
 	level clientfield::register( "clientuimodel", "currentTab", VERSION_SHIP, 2, "int", undefined, !CF_HOST_ONLY, CF_CALLBACK_ZERO_ON_NEW_ENT );
+	level clientfield::register( "clientuimodel", "journalPage", VERSION_SHIP, 1, "int", undefined, !CF_HOST_ONLY, CF_CALLBACK_ZERO_ON_NEW_ENT );
 	level clientfield::register( "clientuimodel", "cherryUpdate", VERSION_SHIP, 4, "int", undefined, !CF_HOST_ONLY, CF_CALLBACK_ZERO_ON_NEW_ENT );
 	level clientfield::register( "clientuimodel", "staminUpdate", VERSION_SHIP, 5, "int", undefined, !CF_HOST_ONLY, CF_CALLBACK_ZERO_ON_NEW_ENT );
 	level clientfield::register( "clientuimodel", "doubleUpdate", VERSION_SHIP, 4, "int", undefined, !CF_HOST_ONLY, CF_CALLBACK_ZERO_ON_NEW_ENT );

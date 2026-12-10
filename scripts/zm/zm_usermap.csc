@@ -114,54 +114,39 @@ function include_perks()
 
 function setup_personality_character_exerts()
 {
-	// falling damage
-	level.exert_sounds[1]["falldamage"][0] = "vox_plr_0_exert_pain_0";
-	level.exert_sounds[1]["falldamage"][1] = "vox_plr_0_exert_pain_1";
-	level.exert_sounds[1]["falldamage"][2] = "vox_plr_0_exert_pain_2";
-	level.exert_sounds[1]["falldamage"][3] = "vox_plr_0_exert_pain_3";
-	level.exert_sounds[1]["falldamage"][4] = "vox_plr_0_exert_pain_4";
-	
-	level.exert_sounds[2]["falldamage"][0] = "vox_plr_1_exert_pain_0";
-	level.exert_sounds[2]["falldamage"][1] = "vox_plr_1_exert_pain_1";
-	level.exert_sounds[2]["falldamage"][2] = "vox_plr_1_exert_pain_2";
-	level.exert_sounds[2]["falldamage"][3] = "vox_plr_1_exert_pain_3";
-	level.exert_sounds[2]["falldamage"][4] = "vox_plr_1_exert_pain_4";
-	
-	level.exert_sounds[3]["falldamage"][0] = "vox_plr_2_exert_pain_0";
-	level.exert_sounds[3]["falldamage"][1] = "vox_plr_2_exert_pain_1";
-	level.exert_sounds[3]["falldamage"][2] = "vox_plr_2_exert_pain_2";
-	level.exert_sounds[3]["falldamage"][3] = "vox_plr_2_exert_pain_3";
-	level.exert_sounds[3]["falldamage"][4] = "vox_plr_2_exert_pain_4";
-	
-	level.exert_sounds[4]["falldamage"][0] = "vox_plr_3_exert_pain_0";
-	level.exert_sounds[4]["falldamage"][1] = "vox_plr_3_exert_pain_1";
-	level.exert_sounds[4]["falldamage"][2] = "vox_plr_3_exert_pain_2";
-	level.exert_sounds[4]["falldamage"][3] = "vox_plr_3_exert_pain_3";
-	level.exert_sounds[4]["falldamage"][4] = "vox_plr_3_exert_pain_4";
-	
-	// melee swipe
-	level.exert_sounds[1]["meleeswipesoundplayer"][0] = "vox_plr_0_exert_melee_0";
-	level.exert_sounds[1]["meleeswipesoundplayer"][1] = "vox_plr_0_exert_melee_1";
-	level.exert_sounds[1]["meleeswipesoundplayer"][2] = "vox_plr_0_exert_melee_2";
-	level.exert_sounds[1]["meleeswipesoundplayer"][3] = "vox_plr_0_exert_melee_3";
-	level.exert_sounds[1]["meleeswipesoundplayer"][4] = "vox_plr_0_exert_melee_4";
-	
-	level.exert_sounds[2]["meleeswipesoundplayer"][0] = "vox_plr_1_exert_melee_0";
-	level.exert_sounds[2]["meleeswipesoundplayer"][1] = "vox_plr_1_exert_melee_1";
-	level.exert_sounds[2]["meleeswipesoundplayer"][2] = "vox_plr_1_exert_melee_2";
-	level.exert_sounds[2]["meleeswipesoundplayer"][3] = "vox_plr_1_exert_melee_3";
-	level.exert_sounds[2]["meleeswipesoundplayer"][4] = "vox_plr_1_exert_melee_4";
-	
-	level.exert_sounds[3]["meleeswipesoundplayer"][0] = "vox_plr_2_exert_melee_0";
-	level.exert_sounds[3]["meleeswipesoundplayer"][1] = "vox_plr_2_exert_melee_1";
-	level.exert_sounds[3]["meleeswipesoundplayer"][2] = "vox_plr_2_exert_melee_2";
-	level.exert_sounds[3]["meleeswipesoundplayer"][3] = "vox_plr_2_exert_melee_3";
-	level.exert_sounds[3]["meleeswipesoundplayer"][4] = "vox_plr_2_exert_melee_4";	
-	
-	level.exert_sounds[4]["meleeswipesoundplayer"][0] = "vox_plr_3_exert_melee_0";
-	level.exert_sounds[4]["meleeswipesoundplayer"][1] = "vox_plr_3_exert_melee_1";
-	level.exert_sounds[4]["meleeswipesoundplayer"][2] = "vox_plr_3_exert_melee_2";
-	level.exert_sounds[4]["meleeswipesoundplayer"][3] = "vox_plr_3_exert_melee_3";
-	level.exert_sounds[4]["meleeswipesoundplayer"][4] = "vox_plr_3_exert_melee_4";	
+	// Exert id = characterIndex + 1 (zm_usermap.gsc calls SetExertVoice( self.characterIndex + 1 )).
+	// Each character only uses its own table, so every exert type must be filled for every character
+	// or it is silent. Counts must match the vox_plr_N_exert_* aliases in zm_castle_vox.csv.
+	//                       plr_0 plr_1 plr_2 plr_3
+	pain_count		= array( 5,    5,    5,    4 );
+	knife_count		= array( 5,    6,    5,    5 );
+	inhale_count	= array( 1,    3,    1,    6 );
+	exhale_count	= array( 1,    2,    1,    1 );
+
+	for( i = 0; i < 4; i++ )
+	{
+		id = i + 1;
+		prefix = "vox_plr_" + i + "_exert_";
+
+		pain = exert_alias_list( prefix + "pain_", pain_count[i] );
+		exhale = exert_alias_list( prefix + "exhale_", exhale_count[i] );
+
+		level.exert_sounds[id]["falldamage"]				= pain;
+		level.exert_sounds[id]["dtplandsoundplayer"]		= pain;
+		level.exert_sounds[id]["meleeswipesoundplayer"]	= exert_alias_list( prefix + "knife_swipe_", knife_count[i] );
+		level.exert_sounds[id]["playerbreathinsound"]		= exert_alias_list( prefix + "inhale_", inhale_count[i] );
+		level.exert_sounds[id]["playerbreathoutsound"]	= exhale;
+		level.exert_sounds[id]["playerbreathgaspsound"]	= exhale;
+	}
+}
+
+function exert_alias_list( prefix, count )
+{
+	list = [];
+	for( n = 0; n < count; n++ )
+	{
+		list[n] = prefix + n;
+	}
+	return list;
 }
 

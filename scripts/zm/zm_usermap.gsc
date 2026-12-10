@@ -373,7 +373,6 @@ function setup_personality_character_exerts()
 	level.exert_sounds[4]["hitmed"][1] = "vox_plr_3_exert_pain_1";
 	level.exert_sounds[4]["hitmed"][2] = "vox_plr_3_exert_pain_2";
 	level.exert_sounds[4]["hitmed"][3] = "vox_plr_3_exert_pain_3";
-	level.exert_sounds[4]["hitmed"][4] = "vox_plr_3_exert_pain_4";
 
 	// large hit
 	level.exert_sounds[1]["hitlrg"][0] = "vox_plr_0_exert_pain_0";
@@ -398,7 +397,6 @@ function setup_personality_character_exerts()
 	level.exert_sounds[4]["hitlrg"][1] = "vox_plr_3_exert_pain_1";
 	level.exert_sounds[4]["hitlrg"][2] = "vox_plr_3_exert_pain_2";
 	level.exert_sounds[4]["hitlrg"][3] = "vox_plr_3_exert_pain_3";
-	level.exert_sounds[4]["hitlrg"][4] = "vox_plr_3_exert_pain_4";
 }
 
 function giveCustomLoadout( takeAllWeapons, alreadySpawned )

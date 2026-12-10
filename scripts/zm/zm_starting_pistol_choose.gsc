@@ -103,15 +103,24 @@ function take_starting_gun()
 	failsafe_start_time = undefined;
 	pap_triggers = zm_pap_util::get_triggers();
 	statue_trig = level struct::get("poseidon_statue_trigger", "targetname");
+	recovery_weapon = self.startingpistol; // version (base or upgraded) the failsafe gives back
 
 	while(true)
 	{
 		if(self.startingpistol != level.start_weapon)
 		{
-			if(self HasWeapon(self.startingpistol) && ! level.in_antiverse)
+			// starting pistol was chosen/changed since recovery_weapon was set
+			if(! self is_starting_pistol_variant(recovery_weapon))
 			{
-				pistol_clip = self GetWeaponAmmoClip(self.startingpistol);
-				pistol_stock = self GetWeaponAmmoStock(self.startingpistol);
+				recovery_weapon = self.startingpistol;
+			}
+
+			held_pistol = self get_held_starting_pistol();
+			if(isdefined(held_pistol) && ! level.in_antiverse)
+			{
+				recovery_weapon = held_pistol;
+				pistol_clip = self GetWeaponAmmoClip(held_pistol);
+				pistol_stock = self GetWeaponAmmoStock(held_pistol);
 			}
 			if(self HasWeapon(level.start_weapon))
 			{
@@ -135,25 +144,76 @@ function take_starting_gun()
 		}
 
 		weapons = self GetWeaponsListPrimaries();
-		if(level zm_utility::is_player_valid(self) && (weapons.size == 0 || (weapons.size == 1 && weapons[0] != self.startingpistol)) && ! gun_in_pap)
+		if(level zm_utility::is_player_valid(self) && (weapons.size == 0 || (weapons.size == 1 && ! self zm_weapons::has_weapon_or_upgrade(self.startingpistol))) && ! gun_in_pap)
 		{
 			str_debug = "engaging no weapons failsafe";
 
 			/# PrintLn(str_debug); #/
 			failsafe_start_time = undefined;
-			self GiveWeapon(self.startingpistol);
+
+			give_weapon = self.startingpistol;
+			if(self.startingpistol != level.start_weapon)
+			{
+				give_weapon = recovery_weapon;
+			}
+
+			if(zm_weapons::is_weapon_upgraded(give_weapon))
+			{
+				self GiveWeapon(give_weapon, self zm_weapons::get_pack_a_punch_weapon_options(give_weapon));
+			}
+			else
+			{
+				self GiveWeapon(give_weapon);
+			}
+
 			if(weapons.size == 0)
 			{
-				self SwitchToWeapon(self.startingpistol);
+				self SwitchToWeapon(give_weapon);
 			}
 			if(self.startingpistol != level.start_weapon)
 			{
-				self SetWeaponAmmoClip(self.startingpistol, pistol_clip);
-				self SetWeaponAmmoStock(self.startingpistol, pistol_stock);
+				self SetWeaponAmmoClip(give_weapon, pistol_clip);
+				self SetWeaponAmmoStock(give_weapon, pistol_stock);
 			}
 		}
 		wait(0.05);
 	}
+}
+
+// true if weapon is the player's starting pistol or its pack-a-punch upgrade
+function is_starting_pistol_variant(weapon)
+{
+	root = zm_weapons::get_nonalternate_weapon(weapon).rootWeapon;
+	if(root == self.startingpistol.rootWeapon)
+	{
+		return true;
+	}
+
+	if(zm_weapons::can_upgrade_weapon(self.startingpistol))
+	{
+		return root == zm_weapons::get_upgrade_weapon(self.startingpistol).rootWeapon;
+	}
+
+	return false;
+}
+
+// exact weapon (base or upgraded, incl. attachments) held for the starting pistol, or undefined
+function get_held_starting_pistol()
+{
+	if(! self zm_weapons::has_weapon_or_upgrade(self.startingpistol))
+	{
+		return undefined;
+	}
+
+	foreach(weapon in self GetWeaponsListPrimaries())
+	{
+		if(self is_starting_pistol_variant(weapon))
+		{
+			return weapon;
+		}
+	}
+
+	return undefined;
 }
 
 function pistol_prompt_and_visibility(player)

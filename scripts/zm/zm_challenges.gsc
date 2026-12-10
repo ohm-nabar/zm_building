@@ -59,7 +59,6 @@
 #define ELEVATION_THRESHOLD 30
 
 #define RAND_CF_NEUTRAL 0
-#define TAB_TRIAL 1
 
 #namespace zm_challenges;
 
@@ -1175,7 +1174,7 @@ function athos_indicators_monitor()
 
 	while(true)
 	{
-		if(self.in_athos_indicator_trial && self.abbey_inventory_active && self.current_tab == TAB_TRIAL && self UseButtonPressed())
+		if(self.in_athos_indicator_trial && self.abbey_inventory_active && self.journal_page == JOURNAL_PAGE_SUBPAGE && self.current_tab == JOURNAL_TAB_TRIAL && self UseButtonPressed())
 		{
 			while(self UseButtonPressed())
 			{

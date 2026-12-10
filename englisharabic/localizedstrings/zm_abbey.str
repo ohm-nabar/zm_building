@@ -69,16 +69,19 @@ REFERENCE           	TRIAL_REWARD
 LANG_ENGLISHARABIC       	"Press ^3[{+activate}]^7 for &&1"
 
 REFERENCE           	FOUNTAIN_OFFLINE
-LANG_ENGLISHARABIC       	"Juggernog Station Offline - At least 2 Blood Generators must be powered on"
+LANG_ENGLISHARABIC       	"\n\n&&1\nActivate Blood Generators to increase Blood Flow to Juggernog Fountains"
+
+REFERENCE           	FOUNTAIN_OFFLINE_BLOOD
+LANG_ENGLISHARABIC       	"\n\n^BJUG_HEARTS_FULL^\nDeposit a Blood Vial to resume Blood Flow to Juggernog Fountains"
 
 REFERENCE           	FOUNTAIN_DEPOSIT
-LANG_ENGLISHARABIC       "Press and hold ^3[{+activate}]^7 to insert a Blood Vial into the Juggernog Station"
+LANG_ENGLISHARABIC       "\n\n^BJUG_HEARTS_FULL^\nPress ^3[{+activate}]^7 to insert a Blood Vial into the Juggernog Fountain"
 
 REFERENCE           	FOUNTAIN_ACTIVATE
-LANG_ENGLISHARABIC       "Press and hold ^3[{+activate}]^7 to drink a Juggernog Potion [&&1 uses left]"
+LANG_ENGLISHARABIC       "\n\n&&1\nPress ^3[{+activate}]^7 to drink a Juggernog Potion [&&2 uses left]"
 
 REFERENCE           	FOUNTAIN_ACTIVATE_SINGULAR
-LANG_ENGLISHARABIC       "Press and hold ^3[{+activate}]^7 to drink a Juggernog Potion [1 use left]"
+LANG_ENGLISHARABIC       "\n\n&&1\nPress ^3[{+activate}]^7 to drink a Juggernog Potion [1 use left]"
 
 REFERENCE           	TAKE_WEAPON
 LANG_ENGLISHARABIC       "Press ^3[{+activate}]^7 to take {{weapon_name}}"
@@ -112,6 +115,30 @@ LANG_ENGLISHARABIC       "Weapon Blueprints"
 
 REFERENCE           	JOURNAL_NAVIGATION_INFO
 LANG_ENGLISHARABIC       "^3[{+speed_throw}]^7 Previous tab ^3[{+attack}]^7 Next tab"
+
+REFERENCE           	JOURNAL_NAVIGATION_INFO_OPEN
+LANG_ENGLISHARABIC       "^3[{+speed_throw}]^7 Previous tab ^3[{+attack}]^7 Next tab ^3[{+activate}]^7 Expand"
+
+REFERENCE           	JOURNAL_NAVIGATION_INFO_BACK
+LANG_ENGLISHARABIC       "^3[{+melee}]^7 Back"
+
+REFERENCE           	JOURNAL_HEADER_OBJECTIVES
+LANG_ENGLISHARABIC       "Objectives"
+
+REFERENCE           	JOURNAL_CHALLENGE_NONE_ACTIVE
+LANG_ENGLISHARABIC       "No Perk Challenges active."
+
+REFERENCE           	JOURNAL_CHALLENGE_NONE_ACTIVE_HINT
+LANG_ENGLISHARABIC       "Buy Perks to complete Perk Challenges!"
+
+REFERENCE           	JOURNAL_CHALLENGE_SHADOW
+LANG_ENGLISHARABIC       "Perk Challenges inactive during Shadow Breach."
+
+REFERENCE           	JOURNAL_CHALLENGE_SHADOW_HINT
+LANG_ENGLISHARABIC       "Check back next round!"
+
+REFERENCE           	JOURNAL_CHALLENGE_BUY_MORE
+LANG_ENGLISHARABIC       "Buy more Perks to obtain more Perk Challenges!"
 
 REFERENCE           	CHALLENGE_CHERRY
 LANG_ENGLISHARABIC       "Obtain kills with Electric Cherry reloads"
@@ -512,6 +539,9 @@ LANG_ENGLISHARABIC       	"Upper Pilgrimage Stairs"
 REFERENCE           	ROOM_MIDDLE_PILGRIMAGE
 LANG_ENGLISHARABIC       	"Middle Pilgrimage Stairs"
 
+REFERENCE           	ROOM_ANTIMATTER_DUNGEON
+LANG_ENGLISHARABIC       	"Antimatter Dungeon"
+
 REFERENCE           	ROOM_BRIDGE_V2
 LANG_ENGLISHARABIC       	"Bridge v2"
 
@@ -523,6 +553,15 @@ LANG_ENGLISHARABIC       	"No Man's Land"
 
 REFERENCE           	ROOM_ALLEYWAY
 LANG_ENGLISHARABIC       	"Allleyway"
+
+REFERENCE           	GRAVITY_USE
+LANG_ENGLISHARABIC       	"Press ^3[{+activate}]^7 to activate antigravity"
+
+REFERENCE           	GRAVITY_ACTIVE
+LANG_ENGLISHARABIC       	"Antigravity active"
+
+REFERENCE           	GRAVITY_COOLDOWN
+LANG_ENGLISHARABIC       	"Cooling down..."
 
 REFERENCE           	SB_POINTS
 LANG_ENGLISHARABIC       	"Points"

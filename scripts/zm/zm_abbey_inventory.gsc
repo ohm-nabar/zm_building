@@ -63,11 +63,6 @@
 #define CHALLENGE_ACTIVE 3
 #define CHALLENGE_COMPLETE 4
 
-#define TAB_CHALLENGE 0
-#define TAB_TRIAL 1
-#define TAB_PERKBP 2
-#define TAB_WEAPONBP 3
-
 #precache( "eventstring", "notification_show" );
 #precache( "eventstring", "notification_flash" );
 #precache( "eventstring", "notification_gargoyle" );
@@ -81,6 +76,7 @@ function __init__()
 	level clientfield::register( "clientuimodel", "inventoryVisible", VERSION_SHIP, 1, "int" );
 	level clientfield::register( "clientuimodel", "abbeyDpadAvailable", VERSION_SHIP, 1, "int" );
 	level clientfield::register( "clientuimodel", "currentTab", VERSION_SHIP, 2, "int" );
+	level clientfield::register( "clientuimodel", "journalPage", VERSION_SHIP, 1, "int" );
 	level clientfield::register( "clientuimodel", "cherryUpdate", VERSION_SHIP, 4, "int" );
 	level clientfield::register( "clientuimodel", "staminUpdate", VERSION_SHIP, 5, "int" );
 	level clientfield::register( "clientuimodel", "doubleUpdate", VERSION_SHIP, 4, "int" );
@@ -107,7 +103,12 @@ function on_player_connect()
 function on_player_spawned()
 {
 	self.abbey_inventory_active = false;
-	self.current_tab = TAB_CHALLENGE;
+	// Remember the last selected tab across respawns; default to Gargoyle Trials
+	if(! isdefined(self.current_tab))
+	{
+		self.current_tab = JOURNAL_TAB_TRIAL;
+	}
+	self.journal_page = JOURNAL_PAGE_OVERVIEW;
 	self thread inventory_check();
 	self thread inventory_tab_navigation();
 	self thread scroll_icon_hud();
@@ -162,6 +163,10 @@ function inventory_check()
 			
 			if (self.abbey_inventory_active)
 			{
+				// Always open on the thirds view, highlighting the last selected tab
+				self.journal_page = JOURNAL_PAGE_OVERVIEW;
+				self clientfield::set_player_uimodel("currentTab", self.current_tab);
+				self clientfield::set_player_uimodel("journalPage", JOURNAL_PAGE_OVERVIEW);
 				self PlaySoundToPlayer("journal_open", self);
 				self clientfield::set_player_uimodel("inventoryVisible", 1);
 				self DisableWeapons();
@@ -198,17 +203,7 @@ function inventory_tab_navigation()
 		{
 			if(self AttackButtonPressed())
 			{
-				if(self.current_tab == TAB_WEAPONBP)
-				{
-					self.current_tab = TAB_CHALLENGE;
-				}
-				else
-				{
-					self.current_tab += 1;
-				}
-				alias_name = "journal_flip" + RandomIntRange(1, 4);
-				self PlaySoundToPlayer(alias_name, self);
-				self clientfield::set_player_uimodel("currentTab", self.current_tab);
+				self journal_cycle_tab(1);
 				while(self AttackButtonPressed())
 				{
 					wait(0.05);
@@ -217,17 +212,7 @@ function inventory_tab_navigation()
 
 			if(self AdsButtonPressed())
 			{
-				if(self.current_tab == TAB_CHALLENGE)
-				{
-					self.current_tab = TAB_WEAPONBP;
-				}
-				else
-				{
-					self.current_tab -= 1;
-				}
-				alias_name = "journal_flip" + RandomIntRange(1, 4);
-				self PlaySoundToPlayer(alias_name, self);
-				self clientfield::set_player_uimodel("currentTab", self.current_tab);
+				self journal_cycle_tab(-1);
 
 				ads_allowed = false;
 				self AllowAds(false);
@@ -237,6 +222,39 @@ function inventory_tab_navigation()
 				}
 				ads_allowed = true;
 				self AllowAds(true);
+			}
+
+			// Interact on a highlighted third opens its full subpage
+			if(self.journal_page == JOURNAL_PAGE_OVERVIEW && self UseButtonPressed())
+			{
+				alias_name = "journal_flip" + RandomIntRange(1, 4);
+				self PlaySoundToPlayer(alias_name, self);
+				self clientfield::set_player_uimodel("journalPage", JOURNAL_PAGE_SUBPAGE);
+
+				while(self UseButtonPressed())
+				{
+					wait(0.05);
+				}
+				// Only flag the subpage as open once interact is released, so the same
+				// press can't also trigger subpage interact actions (e.g. Athos waypoints)
+				if(self.abbey_inventory_active)
+				{
+					self.journal_page = JOURNAL_PAGE_SUBPAGE;
+				}
+			}
+
+			// Melee on a full page goes back to the thirds view
+			if(self.journal_page == JOURNAL_PAGE_SUBPAGE && self MeleeButtonPressed())
+			{
+				self.journal_page = JOURNAL_PAGE_OVERVIEW;
+				alias_name = "journal_flip" + RandomIntRange(1, 4);
+				self PlaySoundToPlayer(alias_name, self);
+				self clientfield::set_player_uimodel("journalPage", JOURNAL_PAGE_OVERVIEW);
+
+				while(self MeleeButtonPressed())
+				{
+					wait(0.05);
+				}
 			}
 			wait(0.05);
 		}
@@ -249,6 +267,17 @@ function inventory_tab_navigation()
 
 		wait(0.05);
 	}
+}
+
+// dir: 1 = next (shoot), -1 = previous (ADS)
+function journal_cycle_tab(dir)
+{
+	// Thirds view moves the outline; a full page flips to the next full page
+	self.current_tab = (self.current_tab + dir + JOURNAL_TAB_COUNT) % JOURNAL_TAB_COUNT;
+	self clientfield::set_player_uimodel("currentTab", self.current_tab);
+
+	alias_name = "journal_flip" + RandomIntRange(1, 4);
+	self PlaySoundToPlayer(alias_name, self);
 }
 
 function cherry_challenge_hud()

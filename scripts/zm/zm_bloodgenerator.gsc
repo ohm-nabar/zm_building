@@ -96,6 +96,7 @@
 #precache( "model", "zm_abbey_bg_cooldown" );
 #precache( "model", "zm_abbey_bg_shadow" );
 #precache( "model", "isaypwn_bgen_vat_console_meter_01_on" );
+#precache( "model", "isaypwn_bloodcage_cage_01" );
 
 #define ELECTRIC_CHERRY_MACHINE_LIGHT_FX                    "electric_cherry_light"
 #define BLOODGUN_COST_START 500
@@ -151,6 +152,9 @@ function __init__()
 	level.boxcages_q3 = GetEntArray("boxcage_q3", "targetname");
 	level.boxcages_q4 = GetEntArray("boxcage_q4", "targetname");
 
+	boxcages = GetEntArray("boxcage", "targetname");
+	level array::thread_all(boxcages, &boxcage_open);
+
 	bloodgun_trigs = struct::get_array("bloodgun_trig", "targetname");
 	bloodgenerator_trigs = struct::get_array("bloodgenerator_trig", "targetname");
 
@@ -205,6 +209,12 @@ function blood_wire_on_think()
 	self Hide();
 	level waittill("power_on" + self.script_int);
 	self Show();
+}
+
+function boxcage_open()
+{
+	level waittill("power_on" + self.script_int);
+	self scene::play("bcage_open", array(self));
 }
 
 function blood_mainframe_think()

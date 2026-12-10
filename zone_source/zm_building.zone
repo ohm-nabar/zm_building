@@ -284,8 +284,13 @@ image,tombstone_3
 rawfile,ui/uieditor/menus/hud/inventory_control.lua
 rawfile,ui/uieditor/menus/hud/challenge_control.lua
 rawfile,ui/uieditor/menus/hud/trial_control.lua
-rawfile,ui/uieditor/menus/hud/perkbp_control.lua
-rawfile,ui/uieditor/menus/hud/weaponbp_control.lua
+//rawfile,ui/uieditor/menus/hud/perkbp_control.lua
+//rawfile,ui/uieditor/menus/hud/weaponbp_control.lua
+rawfile,ui/uieditor/menus/hud/objectives_control.lua
+rawfile,ui/uieditor/menus/hud/journal_overview.lua
+rawfile,ui/uieditor/menus/hud/trial_preview.lua
+rawfile,ui/uieditor/menus/hud/challenge_preview.lua
+rawfile,ui/uieditor/menus/hud/objectives_preview.lua
 rawfile,ui/uieditor/widgets/hud/jug_hearts.lua
 rawfile,ui/uieditor/widgets/hud/abbey_notification.lua
 rawfile,ui/uieditor/widgets/hud/room_manager.lua
@@ -737,3 +742,7 @@ material,jug_hearts_no_fonticon
 material,jug_hearts_low_fonticon
 material,jug_hearts_mid_fonticon
 material,jug_hearts_full_fonticon
+
+// Box Cages (Bahngo)
+xmodel,isaypwn_bloodcage_cage_01
+scriptbundle,bcage_open

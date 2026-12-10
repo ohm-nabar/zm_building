@@ -1,5 +1,14 @@
 CoD.TrialControl = InheritFrom(LUI.UIElement)
 
+-- Shared with the journal overview preview (trial_preview.lua)
+CoD.TrialControl.GargoyleCount = 4
+CoD.TrialControl.SlotCount = 5 -- 4 assigned gums, then the repeating random gum
+CoD.TrialControl.GargoyleIcons = {"trial_aramis", "trial_porthos", "trial_dart", "trial_athos"}
+CoD.TrialControl.GargoyleNames = {"ZM_ABBEY_TRIAL_ARAMIS_NAME", "ZM_ABBEY_TRIAL_PORTHOS_NAME", "ZM_ABBEY_TRIAL_DART_NAME", "ZM_ABBEY_TRIAL_ATHOS_NAME"}
+-- Display position of each gargoyle (Aramis, Porthos, Dart, Athos): D'Artagnan is shown above Porthos.
+-- Also the tie-break order for the journal overview preview.
+CoD.TrialControl.DisplayRow = {1, 3, 2, 4}
+
 function CoD.TrialControl.new(HudRef, InstanceRef)
     local TrialControl = LUI.UIElement.new()
     TrialControl:setClass(CoD.TrialControl)
@@ -63,30 +72,30 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
     local DividerLeft = DividerStartX -- same here
     local DividerRight = DividerLeft + DividerWidth
 
-    local GargoyleIcons = {"trial_aramis", "trial_porthos", "trial_dart", "trial_athos"}
-    local GargoyleNames = {"ZM_ABBEY_TRIAL_ARAMIS_NAME", "ZM_ABBEY_TRIAL_PORTHOS_NAME", "ZM_ABBEY_TRIAL_DART_NAME", "ZM_ABBEY_TRIAL_ATHOS_NAME"}
+    local GargoyleIcons = CoD.TrialControl.GargoyleIcons
+    local GargoyleNames = CoD.TrialControl.GargoyleNames
     local GargoyleDescs = {"ZM_ABBEY_TRIAL_ARAMIS_DESC", "ZM_ABBEY_TRIAL_PORTHOS_DESC", "ZM_ABBEY_TRIAL_DART_DESC", "ZM_ABBEY_TRIAL_ATHOS_DESC"}
 
     for i=1,4 do
-        local IconTop = IconStartY + (YOffset * (i - 1))
+        local IconTop = IconStartY + (YOffset * (CoD.TrialControl.DisplayRow[i] - 1))
         local IconBottom = IconTop + IconHeight
 
-        local NameTextTop = NameTextStartY + (YOffset * (i - 1))
+        local NameTextTop = NameTextStartY + (YOffset * (CoD.TrialControl.DisplayRow[i] - 1))
         local NameTextBottom = NameTextTop + NameTextHeight
 
-        local TrialTextTop = TrialTextStartY + (YOffset * (i - 1))
+        local TrialTextTop = TrialTextStartY + (YOffset * (CoD.TrialControl.DisplayRow[i] - 1))
         local TrialTextBottom = TrialTextTop + TrialTextHeight
 
-        local PBTop = PBStartY + (YOffset * (i - 1))
+        local PBTop = PBStartY + (YOffset * (CoD.TrialControl.DisplayRow[i] - 1))
         local PBBottom = PBTop + PBHeight
 
-        local GumTop = GumStartY + (YOffset * (i - 1))
+        local GumTop = GumStartY + (YOffset * (CoD.TrialControl.DisplayRow[i] - 1))
         local GumBottom = GumTop + GumHeight
 
-        local TextTop = TextStartY + (YOffset * (i - 1))
+        local TextTop = TextStartY + (YOffset * (CoD.TrialControl.DisplayRow[i] - 1))
         local TextBottom = TextTop + TextHeight
 
-        local DividerTop = DividerStartY + (YOffset * (i - 1))
+        local DividerTop = DividerStartY + (YOffset * (CoD.TrialControl.DisplayRow[i] - 1))
         local DividerBottom = DividerTop + DividerHeight
 
         local Icon = LUI.UIImage.new()
@@ -186,6 +195,42 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
         TextTable[i][5]:setText(Engine.Localize("ZM_ABBEY_TRIAL_RANDOM_GUM"))
     end
 
+    -- Per-gargoyle trial state, readable by the journal overview preview
+    -- SlotImage/SlotText mirror what each gum slot currently shows
+    local SlotImage = {}
+    local SlotText = {}
+    local CurrentProgress = {}
+    for i=1,4 do
+        SlotImage[i] = {}
+        SlotText[i] = {}
+        for j=1,4 do
+            SlotImage[i][j] = RegisterImage("t7_hud_zm_bgb_immolation_liquidation")
+            SlotText[i][j] = "Immolation Liquidation"
+        end
+        SlotImage[i][5] = RegisterImage("mystery_gum")
+        SlotText[i][5] = Engine.Localize("ZM_ABBEY_TRIAL_RANDOM_GUM")
+        CurrentProgress[i] = 0
+    end
+
+    -- Trial description per gargoyle, without Athos's "(New Trial in N Rounds)" suffix
+    local TrialDescs = {}
+    for i=1,4 do
+        TrialDescs[i] = Engine.Localize(GargoyleDescs[i])
+    end
+
+    local StateListeners = {}
+
+    -- Listener(GargNum) is called whenever that gargoyle's current gum or progress changes
+    function TrialControl:addStateListener(Listener)
+        table.insert(StateListeners, Listener)
+    end
+
+    local function NotifyGargoyleChanged(GargNum)
+        for _, Listener in ipairs(StateListeners) do
+            Listener(GargNum)
+        end
+    end
+
     local Tier1GumLookup = {"t7_hud_zm_bgb_stock_option", "t7_hud_zm_bgb_sword_flay", "t7_hud_zm_bgb_temporal_gift", "t7_hud_zm_bgb_in_plain_sight", "t7_hud_zm_bgb_im_feelin_lucky"}
     local Tier2GumLookup = {"t7_hud_zm_bgb_immolation_liquidation", "t7_hud_zm_bgb_pop_shocks", "t7_hud_zm_bgb_challenge_rejected", "t7_hud_zm_bgb_flavor_hexed", "t7_hud_zm_bgb_crate_power", "t7_hud_zm_bgb_aftertaste_blood", "t7_hud_zm_bgb_extra_credit"}
     local Tier3GumLookup = {"t7_hud_zm_bgb_on_the_house", "t7_hud_zm_bgb_unquenchable", "t7_hud_zm_bgb_head_drama", "t7_hud_zm_bgb_alchemical_antithesis"}
@@ -203,20 +248,38 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
         end
     end
 
-    local Tier1Gum = { GumTable[1][1], GumTable[1][2], GumTable[1][3], GumTable[2][1], GumTable[3][1] }
-    local Tier2Gum = { GumTable[1][4], GumTable[2][2], GumTable[2][3], GumTable[3][2], GumTable[3][3], GumTable[4][1], GumTable[4][2] }
-    local Tier3Gum = { GumTable[2][4], GumTable[3][4], GumTable[4][3], GumTable[4][4] }
-    local TierGum = {Tier1Gum, Tier2Gum, Tier3Gum}
-
-    local Tier1Text = { TextTable[1][1], TextTable[1][2], TextTable[1][3], TextTable[2][1], TextTable[3][1] }
-    local Tier2Text = { TextTable[1][4], TextTable[2][2], TextTable[2][3], TextTable[3][2], TextTable[3][3], TextTable[4][1], TextTable[4][2] }
-    local Tier3Text = { TextTable[2][4], TextTable[3][4], TextTable[4][3], TextTable[4][4] }
-    local TierText = {Tier1Text, Tier2Text, Tier3Text}
+    -- {gargoyle, slot} for each gum position in each tier
+    local Tier1Slots = { {1, 1}, {1, 2}, {1, 3}, {2, 1}, {3, 1} }
+    local Tier2Slots = { {1, 4}, {2, 2}, {2, 3}, {3, 2}, {3, 3}, {4, 1}, {4, 2} }
+    local Tier3Slots = { {2, 4}, {3, 4}, {4, 3}, {4, 4} }
+    local TierSlots = {Tier1Slots, Tier2Slots, Tier3Slots}
 
     local CurrentIndices = {1, 1, 1, 1}
 
     local ExtraCreditIndex = 1
     local HeadDramaIndex = 1
+
+    local function SetTierSlot(Tier, k, Image, Text)
+        local GargNum = TierSlots[Tier][k][1]
+        local SlotNum = TierSlots[Tier][k][2]
+        GumTable[GargNum][SlotNum]:setImage(Image)
+        TextTable[GargNum][SlotNum]:setText(Text)
+        SlotImage[GargNum][SlotNum] = Image
+        SlotText[GargNum][SlotNum] = Text
+        NotifyGargoyleChanged(GargNum)
+    end
+
+    -- Current gum slot (1-5), its progress (0-1), its gum image/name, and the trial description
+    function TrialControl:getGargoyleState(GargNum)
+        local Index = CurrentIndices[GargNum]
+        return {
+            Desc = TrialDescs[GargNum],
+            Index = Index,
+            Progress = CurrentProgress[GargNum],
+            Image = SlotImage[GargNum][Index],
+            Text = SlotText[GargNum][Index],
+        }
+    end
 
     local function ShowGum(i, j)
         GumTable[i][j]:setAlpha(1)
@@ -231,7 +294,7 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
     local function SetGum(Factoradic, Tier)
         local PermTable = {}
 
-        local N = #TierGum[Tier]
+        local N = #TierSlots[Tier]
         local Quotient = Factoradic
 
         for i=1,N do
@@ -256,8 +319,7 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
             elseif Tier == 3 and TableVal == 3 then
                 HeadDramaIndex = i
             end
-            TierGum[Tier][i]:setImage(TierGumLookup[Tier][TableVal])
-            TierText[Tier][i]:setText(TierTextLookup[Tier][TableVal])
+            SetTierSlot(Tier, i, TierGumLookup[Tier][TableVal], TierTextLookup[Tier][TableVal])
         end
     end
     
@@ -310,6 +372,29 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
     TrialControl:addElement(AthosPromptOn)
     TrialControl.AthosPromptOn = AthosPromptOn
 
+    -- Whether the Athos waypoint toggle prompt is shown; InventoryControl places its Back prompt after it
+    TrialControl.AthosPromptVisible = true
+
+    -- Optional callback set by InventoryControl, called when the Athos prompt's visibility or text changes
+    TrialControl.OnAthosPromptChanged = nil
+
+    local function AthosPromptChanged()
+        if TrialControl.OnAthosPromptChanged then
+            TrialControl.OnAthosPromptChanged()
+        end
+    end
+
+    local function SetAthosPromptVisible(Visible)
+        local Alpha = 0
+        if Visible then
+            Alpha = 0.9
+        end
+        AthosPrompt:setAlpha(Alpha)
+        AthosPromptOn:setAlpha(Alpha)
+        TrialControl.AthosPromptVisible = Visible
+        AthosPromptChanged()
+    end
+
     local function AthosWaypointsUpdate(ModelRef)
         local NotifyData = Engine.GetModelValue(ModelRef)
         if NotifyData then
@@ -320,6 +405,7 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
                 AthosPromptOn:setText(Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_WAYPOINTS_ON"))
                 AthosPromptOn:setRGB(0, 1, 0)
             end
+            AthosPromptChanged()
         end
     end
     TrialControl:subscribeToModel(Engine.GetModel(Engine.GetModelForController(InstanceRef), "athosWaypoints"), AthosWaypointsUpdate)
@@ -330,20 +416,21 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
     local function GargoyleProgress(GargNum, NotifyData)
         if NotifyData == -1 then
             CurrentIndices[GargNum] = 1
+            CurrentProgress[GargNum] = 0
 
             for i=1,#PBTable[GargNum] do
                 PBTable[GargNum][i]:setShaderVector(0, 0, 0, 0, 0)
             end
             
             if GargNum == 4 then
-                AthosPrompt:setAlpha(0)
-                AthosPromptOn:setAlpha(0)
+                SetAthosPromptVisible(false)
             end
 
             if CoD.Zombie.GetUIMapName() == "zm_building" then
                 RoomTable = {"ZM_ABBEY_ROOM_SPAWN_ROOM", "ZM_ABBEY_ROOM_SPAWN_ROOM", "ZM_ABBEY_ROOM_STAMINARCH", "ZM_ABBEY_ROOM_WATER_TOWER", "ZM_ABBEY_ROOM_WATER_TOWER", "ZM_ABBEY_ROOM_WATER_TOWER", "ZM_ABBEY_ROOM_LION_ROOM", "ZM_ABBEY_ROOM_LION_ROOM", "ZM_ABBEY_ROOM_CLEAN_ROOM", "ZM_ABBEY_ROOM_CLEAN_ROOM", "ZM_ABBEY_ROOM_DOWNSTAIRS_ROOM", "ZM_ABBEY_ROOM_DOWNSTAIRS_ROOM"}
             end
         elseif NotifyData == 1 then
+            CurrentProgress[GargNum] = 0
             local CurrentIndex = CurrentIndices[GargNum]
             if CurrentIndex >= #GumTable[GargNum] then
                 PBTable[GargNum][CurrentIndex]:setShaderVector(0, 0, 0, 0, 0)
@@ -355,7 +442,9 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
         else
             local CurrentIndex = CurrentIndices[GargNum]
             PBTable[GargNum][CurrentIndex]:setShaderVector(0, NotifyData, 0, 0, 0)
+            CurrentProgress[GargNum] = NotifyData
         end
+        NotifyGargoyleChanged(GargNum)
     end
 
     local function AramisProgress(ModelRef)
@@ -453,35 +542,31 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
                     AthosRounds = 3
                 end
                 AthosRoundsString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_NEW_TRIAL") .. AthosRounds .. Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_NEW_TRIAL_END")
-                AthosPrompt:setAlpha(0)
-                AthosPromptOn:setAlpha(0)
+                SetAthosPromptVisible(false)
                 if NotifyData >= 2 and NotifyData <= 14 then
                     AthosTrialString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_DESC_WALLBUY") .. WallbuyTable[NotifyData - 1]
-                    AthosPrompt:setAlpha(0.9)
-                    AthosPromptOn:setAlpha(0.9)
+                    SetAthosPromptVisible(true)
                 elseif NotifyData >= 15 and NotifyData <= 26 then
                     AthosTrialString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_DESC_AASSAULT") .. Engine.Localize(RoomTable[NotifyData - 14])
-                    AthosPrompt:setAlpha(0.9)
-                    AthosPromptOn:setAlpha(0.9)
+                    SetAthosPromptVisible(true)
                 elseif NotifyData == 27 then
                     AthosTrialString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_DESC_CROUCH")
                 elseif NotifyData == 28 then
                     AthosTrialString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_DESC_ELEVATION")
                 elseif NotifyData == 29 then
                     AthosTrialString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_DESC_BOX")
-                    AthosPrompt:setAlpha(0.9)
-                    AthosPromptOn:setAlpha(0.9)
+                    SetAthosPromptVisible(true)
                 elseif NotifyData == 30 then
                     AthosTrialString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_DESC_TRAP")
-                    AthosPrompt:setAlpha(0.9)
-                    AthosPromptOn:setAlpha(0.9)
+                    SetAthosPromptVisible(true)
                 elseif NotifyData == 31 then
                     AthosTrialString = Engine.Localize("ZM_ABBEY_TRIAL_ATHOS_DESC_BLOOD_VIAL")
-                    AthosPrompt:setAlpha(0.9)
-                    AthosPromptOn:setAlpha(0.9)
+                    SetAthosPromptVisible(true)
                 end
             end
             TrialTextTable[4]:setText(AthosTrialString .. AthosRoundsString)
+            TrialDescs[4] = AthosTrialString
+            NotifyGargoyleChanged(4)
         end
     end
     TrialControl:subscribeToModel(Engine.GetModel(Engine.GetModelForController(InstanceRef), "athosTrial"), AthosTrialUpdate)
@@ -528,11 +613,8 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
                 TierTextLookup[2][7] = Engine.Localize("ZMUI_BGB_EXTRA_CREDIT")
                 TierTextLookup[3][3] = Engine.Localize("ZMUI_BGB_HEAD_DRAMA")
 
-                TierGum[2][ExtraCreditIndex]:setImage(RegisterImage("t7_hud_zm_bgb_extra_credit"))
-                TierGum[3][HeadDramaIndex]:setImage(RegisterImage("t7_hud_zm_bgb_head_drama"))
-                
-                TierText[2][ExtraCreditIndex]:setText(Engine.Localize("ZMUI_BGB_EXTRA_CREDIT"))
-                TierText[3][HeadDramaIndex]:setText(Engine.Localize("ZMUI_BGB_HEAD_DRAMA"))
+                SetTierSlot(2, ExtraCreditIndex, TierGumLookup[2][7], TierTextLookup[2][7])
+                SetTierSlot(3, HeadDramaIndex, TierGumLookup[3][3], TierTextLookup[3][3])
             else
                 TierGumLookup[2][7] = RegisterImage("t7_hud_zm_bgb_profit_sharing")
                 TierGumLookup[3][3] = RegisterImage("t7_hud_zm_bgb_phoenix_up")
@@ -540,11 +622,8 @@ function CoD.TrialControl.new(HudRef, InstanceRef)
                 TierTextLookup[2][7] = Engine.Localize("ZMUI_BGB_PROFIT_SHARING")
                 TierTextLookup[3][3] = Engine.Localize("ZMUI_BGB_PHOENIX_UP")
 
-                TierGum[2][ExtraCreditIndex]:setImage(RegisterImage("t7_hud_zm_bgb_profit_sharing"))
-                TierGum[3][HeadDramaIndex]:setImage(RegisterImage("t7_hud_zm_bgb_phoenix_up"))
-
-                TierText[2][ExtraCreditIndex]:setText(Engine.Localize("ZMUI_BGB_PROFIT_SHARING"))
-                TierText[3][HeadDramaIndex]:setText(Engine.Localize("ZMUI_BGB_PHOENIX_UP"))
+                SetTierSlot(2, ExtraCreditIndex, TierGumLookup[2][7], TierTextLookup[2][7])
+                SetTierSlot(3, HeadDramaIndex, TierGumLookup[3][3], TierTextLookup[3][3])
             end
         end
     end

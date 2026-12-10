@@ -32,6 +32,7 @@
 #define TURNED_KILL_RADIUS_SQ 50
 #define MAX_TURNED_ZOMBIES 3
 #define MAX_TURNED_ZOMBIES_UPGRADED 8
+#define HEALING_VOX_TURNED_MIN 1	// zombies one grenade must turn before the thrower comments
 
 // MAIN
 //*****************************************************************************
@@ -145,7 +146,6 @@ function on_player_connect()
 {
 	self flag::init(#"solo_healing_grenade");
 	self.healing_first_time = true;
-	self.healing_vox_enabled = true;
 	self thread check_thrown();
 	self thread pullback_sound();
 }
@@ -199,6 +199,7 @@ function spawn_aura(grenade, reviver, weapon)
 	PlaySoundAtPosition("healing_aura", model.origin);
 
 	model.zombies_turned = 0;
+	model.vox_played = false;
 
 	while( model is_scene_active() && isdefined(reviver) )
 	{
@@ -218,11 +219,6 @@ function spawn_aura(grenade, reviver, weapon)
 			}
 		}
 		wait(0.05);
-	}
-
-	if(isdefined(reviver))
-	{	
-		reviver.healing_vox_enabled = true;
 	}
 
 	wait(1);
@@ -255,12 +251,21 @@ function players_check(grenade, reviver)
         {
         	self zm_perks::give_perk(self.perksToGiveBack[i], false);
         }
-		if(reviver.healing_vox_enabled)
-		{
-			reviver zm_audio::create_and_play_dialog( "general", "healing_grenade" );
-			reviver.healing_vox_enabled = false;
-		}
-	}	
+		grenade play_healing_vox( reviver );
+	}
+}
+
+// Thrower's healing grenade line: plays once per grenade, on the first revive
+// or once the grenade has turned HEALING_VOX_TURNED_MIN zombies, whichever comes first.
+// self = the grenade's aura model
+function play_healing_vox( player )
+{
+	if( !isdefined( self ) || IS_TRUE( self.vox_played ) || !isdefined( player ) )
+	{
+		return;
+	}
+	self.vox_played = true;
+	player thread zm_audio::create_and_play_dialog( "general", "healing_grenade" );
 }
 
 function upgrade_kills_track(zombie)
@@ -314,6 +319,10 @@ function zombie_check(grenade, player)
 			player thread upgrade_kills_track(self);
 		}
 		grenade.zombies_turned += 1;
+		if( grenade.zombies_turned >= HEALING_VOX_TURNED_MIN )
+		{
+			grenade play_healing_vox( player );
+		}
 	}
 }
 

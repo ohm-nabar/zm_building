@@ -85,7 +85,7 @@ function on_player_connect()
 	self.cherry_challenge_goal = 10;
 	self.cherry_challenge_progress = 0;
 
-	self.stamin_challenge_goal = 12;
+	self.stamin_challenge_goal = 10;
 	self.stamin_challenge_progress = 0;
 
 	self.double_challenge_goal = 5;
@@ -100,7 +100,7 @@ function on_player_connect()
 	self.quick_challenge_goal = 4;
 	self.quick_challenge_progress = 0;
 
-	self.PHD_challenge_goal = 12;
+	self.PHD_challenge_goal = 10;
 	self.PHD_challenge_progress = 0;
 
 	self.deadshot_challenge_goal = 10;

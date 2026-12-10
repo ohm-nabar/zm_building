@@ -1,5 +1,19 @@
 CoD.ChallengeControl = InheritFrom(LUI.UIElement)
 
+-- Shared with the journal overview preview (challenge_preview.lua)
+-- Order: Cherry, Stamin-Up, Double Tap, Mule Kick, Poseidon, Quick Revive, PhD, Deadshot
+CoD.ChallengeControl.PerkCount = 8
+CoD.ChallengeControl.PerkIcons = {"specialty_blue_electric_cherry_zombies", "specialty_giant_marathon_zombies", "specialty_doubletap_zombies", "specialty_giant_three_guns_zombies", "specialty_poseidon_zombies", "specialty_giant_quickrevive_zombies", "specialty_phdlite_zombies", "specialty_deadshot_zombies"}
+CoD.ChallengeControl.ChallengeStrings = {"ZM_ABBEY_CHALLENGE_CHERRY", "ZM_ABBEY_CHALLENGE_STAMIN", "ZM_ABBEY_CHALLENGE_DOUBLE", "ZM_ABBEY_CHALLENGE_MULE", "ZM_ABBEY_CHALLENGE_POSEIDON", "ZM_ABBEY_CHALLENGE_QUICK", "ZM_ABBEY_CHALLENGE_PHD", "ZM_ABBEY_CHALLENGE_DEADSHOT"}
+CoD.ChallengeControl.Goals = {10, 10, 5, 15, 10, 4, 10, 10} -- must match *_challenge_goal in zm_perk_upgrades.gsc
+
+-- Status codes: the perk's model carries Goal + status (CHALLENGE_* in zm_abbey_inventory.gsc),
+-- alternating with the raw progress count (0..Goal) while the challenge is active
+CoD.ChallengeControl.STATUS_INACTIVE = 1 -- perk not owned
+CoD.ChallengeControl.STATUS_AWAITING = 2 -- perk owned, paused during Shadow Breach
+CoD.ChallengeControl.STATUS_ACTIVE = 3
+CoD.ChallengeControl.STATUS_COMPLETE = 4
+
 function CoD.ChallengeControl.new(HudRef, InstanceRef)
     local ChallengeControl = LUI.UIElement.new()
     ChallengeControl:setClass(CoD.ChallengeControl)
@@ -391,8 +405,32 @@ function CoD.ChallengeControl.new(HudRef, InstanceRef)
     local ProgressTextTable = {CherryProgressText, StaminProgressText, DoubleProgressText, MuleProgressText, PoseidonProgressText, QuickProgressText, PHDProgressText, DeadshotProgressText}
     local BackgroundCircleTable = {CherryBackgroundCircle, StaminBackgroundCircle, DoubleBackgroundCircle, MuleBackgroundCircle, PoseidonBackgroundCircle, QuickBackgroundCircle, PHDBackgroundCircle, DeadshotBackgroundCircle}
     local ProgressCircleTable = {CherryProgressCircle, StaminProgressCircle, DoubleProgressCircle, MuleProgressCircle, PoseidonProgressCircle, QuickProgressCircle, PHDProgressCircle, DeadshotProgressCircle}
-    local GoalTable = {10, 12, 5, 15, 10, 4, 12, 10}
+    local GoalTable = CoD.ChallengeControl.Goals
     local ProgressTextXTable = {431, 431, 431, 431, 921, 921, 921, 921}
+
+    -- Per-perk challenge state, readable by the journal overview preview
+    local PerkStatus = {}
+    local PerkProgress = {}
+    for i=1,CoD.ChallengeControl.PerkCount do
+        PerkStatus[i] = CoD.ChallengeControl.STATUS_INACTIVE
+        PerkProgress[i] = 0
+    end
+
+    local StateListeners = {}
+
+    -- Listener(PerkID) is called whenever that perk's challenge status or progress changes
+    function ChallengeControl:addStateListener(Listener)
+        table.insert(StateListeners, Listener)
+    end
+
+    -- Status (STATUS_*), progress count, and goal for a perk's challenge
+    function ChallengeControl:getChallengeState(PerkID)
+        return {
+            Status = PerkStatus[PerkID],
+            Progress = PerkProgress[PerkID],
+            Goal = GoalTable[PerkID],
+        }
+    end
 
     local function StatusUpdate(Icon, ChallengeText, RewardText, StatusText, ProgressText, BackgroundCircle, ProgressCircle, Data, Goal)
         if Data == Goal + 1 then
@@ -468,12 +506,18 @@ function CoD.ChallengeControl.new(HudRef, InstanceRef)
 
         if Data > Goal then
             StatusUpdate(Icon, ChallengeText, RewardText, StatusText, ProgressText, BackgroundCircle, ProgressCircle, Data, Goal)
+            PerkStatus[PerkID] = Data - Goal
         else
             ProgressUpdate(ProgressCircle, ProgressText, ProgressTextX, Data, Goal)
+            PerkProgress[PerkID] = Data
         end
 
         local TextStart = ProgressTextX - math.floor((ProgressText:getTextWidth() / 2) + 0.5)
         ProgressText:setLeftRight(true, false, TextStart, 946)
+
+        for _, Listener in ipairs(StateListeners) do
+            Listener(PerkID)
+        end
     end
 
     local function CherryUpdate(ModelRef)

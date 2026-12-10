@@ -54,3 +54,14 @@
 #define NOTIF_ALERT_PERK_UP "notification_perk_up"
 #define NOTIF_ALERT_POWER "notification_power"
 #define NOTIF_ALERT_SP "notification_sp"
+
+// Journal tabs (order shown left-to-right in the journal)
+#define JOURNAL_TAB_TRIAL 0
+#define JOURNAL_TAB_CHALLENGE 1
+#define JOURNAL_TAB_OBJECTIVE 2
+#define JOURNAL_TAB_COUNT 3
+
+// Journal page state (journalPage clientuimodel)
+// OVERVIEW = thirds view, current tab's third outlined; SUBPAGE = current tab's full page
+#define JOURNAL_PAGE_OVERVIEW 0
+#define JOURNAL_PAGE_SUBPAGE 1

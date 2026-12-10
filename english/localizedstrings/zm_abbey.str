@@ -116,6 +116,30 @@ LANG_ENGLISH       "Weapon Blueprints"
 REFERENCE           	JOURNAL_NAVIGATION_INFO
 LANG_ENGLISH       "^3[{+speed_throw}]^7 Previous tab ^3[{+attack}]^7 Next tab"
 
+REFERENCE           	JOURNAL_NAVIGATION_INFO_OPEN
+LANG_ENGLISH       "^3[{+speed_throw}]^7 Previous tab ^3[{+attack}]^7 Next tab ^3[{+activate}]^7 Expand"
+
+REFERENCE           	JOURNAL_NAVIGATION_INFO_BACK
+LANG_ENGLISH       "^3[{+melee}]^7 Back"
+
+REFERENCE           	JOURNAL_HEADER_OBJECTIVES
+LANG_ENGLISH       "Objectives"
+
+REFERENCE           	JOURNAL_CHALLENGE_NONE_ACTIVE
+LANG_ENGLISH       "No Perk Challenges active."
+
+REFERENCE           	JOURNAL_CHALLENGE_NONE_ACTIVE_HINT
+LANG_ENGLISH       "Buy Perks to complete Perk Challenges!"
+
+REFERENCE           	JOURNAL_CHALLENGE_SHADOW
+LANG_ENGLISH       "Perk Challenges inactive during Shadow Breach."
+
+REFERENCE           	JOURNAL_CHALLENGE_SHADOW_HINT
+LANG_ENGLISH       "Check back next round!"
+
+REFERENCE           	JOURNAL_CHALLENGE_BUY_MORE
+LANG_ENGLISH       "Buy more Perks to obtain more Perk Challenges!"
+
 REFERENCE           	CHALLENGE_CHERRY
 LANG_ENGLISH       "Obtain kills with Electric Cherry reloads"
 
